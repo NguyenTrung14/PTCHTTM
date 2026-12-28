@@ -1,0 +1,33 @@
+name: TV4 CD
+on:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: tv4-demo
+  cancel-in-progress: false
+jobs:
+  trusted:
+    if: >-
+      github.event_name == 'push' && github.event.repository.private == true &&
+      github.ref_protected == true && startsWith(github.ref, 'refs/tags/demo-') &&
+      github.ref_name == vars.TV4_APPROVED_TAG && github.sha == vars.TV4_APPROVED_SHA
+    runs-on: [self-hosted, Windows, X64, tv4-demo]
+    timeout-minutes: 50
+    environment: demo
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Kiểm tra SHA, duyệt tại máy và triển khai
+        env:
+          TV3_ADMIN_TOKEN: ${{ secrets.TV3_ADMIN_TOKEN }}
+          TV3_REVIEWER_TOKEN: ${{ secrets.TV3_REVIEWER_TOKEN }}
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Sai SHA' }
+          python -B -m ops.release deploy --env demo
+          if ($LASTEXITCODE) { throw 'Xem biên bản tại TV4_HOME/demo/logs' }

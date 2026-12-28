@@ -1,0 +1,57 @@
+services:
+  api:
+    image: ${TV4_IMAGE:?Dung ops.release}
+    pull_policy: never
+    init: true
+    ports:
+      - "127.0.0.1:${API_PORT:-18000}:8000"
+    environment:
+      TV3_LOADER: app.team
+      TV1_ROOT: /models/tv1
+      TV2_ROOT: /models/tv2
+      TV3_DATA: /state
+      TV3_ASSETS: /assets
+      TV3_ADMIN_TOKEN: ${TV3_ADMIN_TOKEN:-}
+      TV3_REVIEWER_TOKEN: ${TV3_REVIEWER_TOKEN:-}
+    volumes:
+      - type: bind
+        source: ./tv1
+        target: /models/tv1
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./tv2
+        target: /models/tv2
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./assets
+        target: /assets
+        read_only: true
+        bind: {create_host_path: false}
+      - store:/state
+    stop_grace_period: 30s
+    security_opt: ["no-new-privileges:true"]
+  ui:
+    image: ${TV4_IMAGE:?Dung ops.release}
+    pull_policy: never
+    init: true
+    command: ["python","-m","streamlit","run","app/ui.py","--server.address=0.0.0.0","--server.port=8501","--server.fileWatcherType=none"]
+    ports:
+      - "127.0.0.1:${UI_PORT:-18501}:8501"
+    environment:
+      TV3_API: http://api:8000
+    depends_on: [api]
+    security_opt: ["no-new-privileges:true"]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports:
+      - "127.0.0.1:${PROM_PORT:-19090}:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - metrics:/prometheus
+    depends_on: [api]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  store:
+  metrics:

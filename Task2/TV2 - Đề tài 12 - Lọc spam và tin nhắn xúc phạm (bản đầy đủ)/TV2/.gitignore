@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.cache/
+data/
+artifacts/
+trials/
+registry/
+evidence/smoke/
+runs/
+*.safetensors
+*.joblib
+*.pt
+.env
+mlruns/

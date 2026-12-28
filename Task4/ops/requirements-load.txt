@@ -1,0 +1,2 @@
+# Môi trường riêng trên máy thử, không đưa vào ảnh API.
+locust==2.48.0

@@ -1,0 +1,12 @@
+data/
+.venv/
+.git/
+**/__pycache__/
+**/*.pyc
+*.env
+.env*
+models/
+results/
+docs/
+notebooks/
+*.zip
